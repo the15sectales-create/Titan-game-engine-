@@ -22,15 +22,14 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK, NDK and CMake
+      - name: Install Android NDK and CMake
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-35" "ndk;27.2.12479018" "cmake;3.22.1"
-
-      - name: Accept Android SDK licenses
-        run: |
-          sdkmanager --licenses </dev/null
+          sdkmanager --install \
+            "platforms;android-35" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
 
       - name: Configure TITAN ENGINE
         run: |
