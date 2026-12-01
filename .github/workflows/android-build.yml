@@ -12,34 +12,94 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Download repository
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # 2. Configure Java
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
+      # 3. Configure Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
+      # 4. Install Android NDK and CMake
       - name: Install Android NDK and CMake
         run: |
           sdkmanager --install \
+            "platform-tools" \
             "platforms;android-35" \
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
 
-      - name: Configure TITAN ENGINE
+      # 5. Accept Android SDK licenses
+      - name: Accept Android SDK licenses
         run: |
+          sdkmanager --licenses </dev/null
+
+      # 6. Check Android development environment
+      - name: Check Android development environment
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          echo "ANDROID_HOME=$ANDROID_HOME"
+
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+
+          test -f "$NDK/build/cmake/android.toolchain.cmake"
+          test -f "$NDK/sources/android/native_app_glue/android_native_app_glue.c"
+
+          cmake --version
+          "$ANDROID_HOME/platform-tools/adb" version
+
+      # 7. Check engine source files
+      - name: Check TITAN ENGINE source files
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          for file in \
+            CMakeLists.txt \
+            Engine/Core/Engine.cpp \
+            Engine/Core/Time.cpp \
+            Engine/Memory/ArenaAllocator.cpp \
+            Engine/World/World.cpp \
+            Engine/Renderer/Renderer.cpp \
+            Engine/Renderer/Shader.cpp \
+            Engine/Renderer/Cube.cpp \
+            Engine/Renderer/Camera.cpp \
+            Platform/Android/android_main.cpp
+          do
+            if [ ! -f "$file" ]; then
+              echo "MISSING FILE: $file"
+              exit 1
+            fi
+          done
+
+          echo "All required source files found."
+
+      # 8. Configure TITAN ENGINE
+      - name: Configure TITAN ENGINE
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+
           cmake -S . -B build \
-            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" \
-            -DANDROID_NDK="$ANDROID_HOME/ndk/27.2.12479018" \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_NDK="$NDK" \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-24 \
-            -DANDROID_STL=c++_static
+            -DANDROID_STL=c++_static \
+            -DCMAKE_BUILD_TYPE=Release
 
+      # 9. Compile TITAN ENGINE
       - name: Compile TITAN ENGINE
         run: cmake --build build --config Release --verbose
         
