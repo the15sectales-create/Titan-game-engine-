@@ -16,7 +16,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java
         
@@ -24,6 +24,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+                - name: Check Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls -la "$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/cmdline-tools"
+          which sdkmanager || true
+          which cmake || true
 
       - name: Accept Android SDK licenses
         run: |
