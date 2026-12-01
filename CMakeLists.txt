@@ -17,6 +17,9 @@ if(ANDROID)
         Engine/Memory/ArenaAllocator.cpp
 
         Engine/World/World.cpp
+        Engine/Renderer/Renderer.cpp
+Engine/Renderer/Shader.cpp
+Engine/Renderer/Cube.cpp
 
         Engine/Renderer/Renderer.cpp
         
