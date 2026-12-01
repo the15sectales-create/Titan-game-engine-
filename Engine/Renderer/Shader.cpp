@@ -12,10 +12,7 @@ Shader::~Shader() {
     destroy();
 }
 
-GLuint Shader::compileShader(
-    GLenum type,
-    const char* source
-) {
+GLuint Shader::compileShader(GLenum type, const char* source) {
     GLuint shader = glCreateShader(type);
 
     if (shader == 0) {
@@ -57,15 +54,13 @@ bool Shader::create(
         return false;
     }
 
-    GLuint vertex = compileShader(
-        GL_VERTEX_SHADER, vertexSource
-    );
+    GLuint vertex = compileShader(GL_VERTEX_SHADER, vertexSource);
 
-    if (!vertex) return false;
+    if (!vertex) {
+        return false;
+    }
 
-    GLuint fragment = compileShader(
-        GL_FRAGMENT_SHADER, fragmentSource
-    );
+    GLuint fragment = compileShader(GL_FRAGMENT_SHADER, fragmentSource);
 
     if (!fragment) {
         glDeleteShader(vertex);
@@ -126,3 +121,4 @@ GLuint Shader::getProgram() const {
 }
 
 }
+
