@@ -20,6 +20,7 @@ if(ANDROID)
         Engine/Renderer/Renderer.cpp
 Engine/Renderer/Shader.cpp
 Engine/Renderer/Cube.cpp
+Engine/Renderer/Camera.cpp
 
         Engine/Renderer/Renderer.cpp
         
